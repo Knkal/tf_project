@@ -144,10 +144,79 @@ L ...
 ```
 
 # function 함수
+- 내장함수 (왠만한 기능은 대부분 지원)
+```
+https://developer.hashicorp.com/terraform/language/functions
+```
+    - 특별한 기능 지원을 위해서 내장하여 제공함
+- 테스트 
+```
+terraform -chdir=./tf-step2/infra plan    
+---
+Changes to Outputs:
+  + upper          = "인프라 자동화-DEV-DEV"      <- 대문자 처리됨
+```
+
+# 구조4
+```
+/tf-step2
+L infra
+    L ...
+    L function.tf : 내장 함수 사용 예시
+L ...
+```
+
 
 # for_each (반복)
+- for문 처럼 반복 형태로 리소스 생성시 유용
+    - 전체 구성 유사, 특정 부분만 상이할때 유용
+        - ec2를 3개 생성하는데, 인스턴스 유형/서브넷 유형만 상이하다
+
+- 적용 예시 로그
+```
+# 1번의 표현으로 3개의 리소스가 부분적으로 상이하게 구성됨을 확인함
+# terraform_data.server["db"] will be created
++ resource "terraform_data" "server" {
+    + id     = (known after apply)
+    + input  = {
+        + name = "db"
+        + type = "t3.medium"
+        }
+    + output = (known after apply)
+    }
+
+# terraform_data.server["was"] will be created
++ resource "terraform_data" "server" {
+    + id     = (known after apply)
+    + input  = {
+        + name = "was"
+        + type = "t3.small"
+        }
+    + output = (known after apply)
+    }
+
+# terraform_data.server["web"] will be created
++ resource "terraform_data" "server" {
+    + id     = (known after apply)
+    + input  = {
+        + name = "web"
+        + type = "t3.micro"
+        }
+    + output = (known after apply)
+    }
+```
+
+# 구조5
+```
+/tf-step2
+L infra
+    L ...
+    L for_each.tf : 반복 처리
+L ...
+```
 
 # count (반복의 수)
+- 같은 내용으로 n개 생성
 
 # Dynamic (반복)
 
