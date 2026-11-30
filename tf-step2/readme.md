@@ -41,6 +41,18 @@ L readme.md
 - 의미
     - 재사용되는 값을 변수로 정의하여 일괄관리 활용
         - 여러 tf 파일에 걸쳐서 사용 가능
+        - variable.tf 기본 작성
+        - 실행
+        ```
+        terraform -chdir="./tf-step2/infra" init
+        # 포맷 맞추기
+        terraform -chdir="./tf-step2/infra" fmt
+        terraform -chdir="./tf-step2/infra" validate
+
+        terraform -chdir="./tf-step2/infra" plan
+        terraform -chdir="./tf-step2/infra" apply
+        ```
+
     - 외부에서 받아오는 값(*.tfvars), 입력값 대응(-var 옵션)
         - tfvars: 외부에서 환경변수로 직접 설정한 값 (기본 값)
         - tf 파일에서 중복되는 변수가 있다면 tf에서 커스텀
