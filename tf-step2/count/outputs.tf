@@ -19,12 +19,17 @@ output "aws_ami_amazon_linux_id" {
   value       = data.aws_ami.amazon_linux.id
 }
 
-# 4. eip 출력
-output "public_ip" {
-  value = aws_eip.ai-cp2-05-eip.public_ip
-}
+# # 4. eip 출력
+# output "public_ip" {
+#   value = aws_eip.ai-cp2-05-eip.public_ip
+# }
 
-# 5. ec2 인스턴스 id 출력
-output "ec2_instance_id" {
-  value = aws_instance.ai-cp2-05-ec2.id
+# # 5. ec2 인스턴스 id 출력
+# output "ec2_instance_id" {
+#   value = aws_instance.ai-cp2-05-ec2.id
+# }
+
+# 모든 정보 조회
+output "workspace_ec2_id" {
+  value = aws_instance.web
 }
