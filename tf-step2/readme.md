@@ -62,3 +62,5 @@ L readme.md
         - tfvars: 외부에서 환경변수로 직접 설정한 값 (기본 값)
     
         - tf 파일에서 중복되는 변수가 있다면 tf에서 커스텀
+
+terraform -chdir=./tf-step2/infra apply -var-file="dev.tfvars"
