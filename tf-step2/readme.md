@@ -121,9 +121,18 @@ L readme.md
 
         ```
 
-    # locals
-    - tf 내부에서만 사용하는 `상수`, 계산값등 정의, 외부에서 수정(global) x
-    - 태그명, 이름조합, 계산결과등 유용하게 활용
+# locals
+- tf 내부에서만 사용하는 `상수`, 계산값등 정의, 외부에서 수정(global) x
+- 태그명, 이름조합, 계산결과등 유용하게 활용
+- 작성 및 실행
+```
+# -auto-approve : yes 생략(무조건 동의) -> 위험함
+terraform -chdir=./tf-step2/infra apply -auto-approve
+---
+...
+local_value = "인프라 자동화-dev-dev"   <- 동적 구성
+...
+```
 
 # 구조3
 ```
@@ -133,3 +142,19 @@ L infra
     L locals.tf : 단독 관리 혹은, 필요한 tf 내부에서 정의 가능함
 L ...
 ```
+
+# function 함수
+
+# for_each (반복)
+
+# count (반복의 수)
+
+# Dynamic (반복)
+
+# depends_on 
+
+# lifecycle
+
+# workspace (작업 공간)
+
+# state (리소스 상태 조회)
