@@ -107,3 +107,4 @@ L readme.md
                 instance_count = 4   <- 지정한 tfvars의 값이 반영되었음
                 ...
             ```
+            
