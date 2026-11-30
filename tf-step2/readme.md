@@ -7,16 +7,16 @@
 L infra
     L version.tf    : 테라폼 작성시 사용되는 s/w의 버전, 필수
     L provider.tf   : aws 공급자에 대한 정보 기술, 필수
-L readme.md         : 설명파일    
+L readme.md         : 설명파일
 ```
 
-$ 실행(인프라 구성)
-- 현재 위치 + 인프라 구성 파일의 경로에 따라 (-chdir) 옵션 사용할 수 있음
+# 실행(인프라 구성 절차)
+- 현재위치 + 인프라 구성 파일의 경로에 따라 (-chdir) 옵션 사용할 수 있음
 - 초기화
 ```
 # ps
 terraform "-chdir=./tf-step2/infra" init
-terraform -chdir="C:\Users\Dell 3571\Desktop\workspace\tf_project\tf-step2\infra" init
+terraform -chdir="C:\Users\Dell 3571\Desktop\workspaces\tf_project\tf-step2\infra" init
 
 # cmd or mac terminal or git bash
 terraform -chdir=./tf-step2/infra init
@@ -28,8 +28,8 @@ terraform -chdir=./tf-step2/infra init
 L infra
     L version.tf
     L provider.tf
-    L variable.tf  : 변수 정의
-    L terraform.tfvars, dev.tfvars : 변수 정의
+    L variable.tf                   : 변수 정의
+    L terraform.tfvars, dev.tfvars  : 변수 정의
 L readme.md
 ```
 
@@ -44,23 +44,66 @@ L readme.md
         - variable.tf 기본 작성
         - 실행
         ```
+        # 최초 1회
         terraform -chdir=./tf-step2/infra init
-        # 포맷 맞추기
+        # 포멧 맞추기
         terraform -chdir=./tf-step2/infra fmt
+        # 유효성 검사
         terraform -chdir=./tf-step2/infra validate
-
+        # 플랫
         terraform -chdir=./tf-step2/infra plan
+        # 적용
         terraform -chdir=./tf-step2/infra apply
+        ---
+        Outputs:
+            age = 100
+            books = [
+                "1",
+                "2",
+            ]
+            is_old = false
+            name = "테라폼"
+            stations = {
+                "A" = "영등포역"
+                "B" = 100
+            }        
         ```
-
-    - 외부에서 받아오는 값(*.tfvars), 입력값 대응(-var 옵션)
-        - CLI 적용시 변수값
-        ```
-        terraform -chdir="./tf-step2/infra" apply -var="age=99" -var="is_old=true"
-        ```
-
-        - tfvars: 외부에서 환경변수로 직접 설정한 값 (기본 값)
-    
-        - tf 파일에서 중복되는 변수가 있다면 tf에서 커스텀
-
-terraform -chdir=./tf-step2/infra apply -var-file="dev.tfvars"
+    - 외부(tf이외 파일)에서 받아오는 값(*.tfvars), 입력값 대응(-var 옵션)
+        - CLI 적용시 변수값 전달(테스트) => "-var" 적용
+            ```
+            terraform -chdir=./tf-step2/infra apply -var="age=99" -var="is_old=true"
+            ---
+            age = "99"          <- 전달값으로 변경됨
+            ...
+            is_old = "true"     <- 전달값으로 변경됨
+            ...
+            ```
+        - tfvars : 외부에서 환경변수로 직접 설정한값 (기본값)
+            - terraform.tfvars 변수 추가
+            ```
+            # 기본적으로 읽어서 변수로 설정
+            environment     = "dev"
+            instance_count  = 1
+            age             = 50
+            ```
+            - 실행
+            ```
+            terraform -chdir=./tf-step2/infra apply
+            ```
+        - dev.tfvars 내용 기술
+            - variable.tf에 environment, instance_count 변수 선언
+            - dev.tfvars 내용 기술
+            ```
+            environment    = "prod"
+            instance_count = 4
+            ```
+            - 적용
+            ```
+                # dev.tfvars : 특정 환경(개발, 배포,...)의 변수값으로 인프라 구성하시오
+                terraform -chdir=./tf-step2/infra apply -var-file="dev.tfvars"
+                ---
+                ...
+                environment = "prod" <- 지정한 tfvars의 값이 반영되었음
+                instance_count = 4   <- 지정한 tfvars의 값이 반영되었음
+                ...
+            ```
