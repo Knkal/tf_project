@@ -4,8 +4,11 @@ resource "aws_vpc" "ai-cp2-05-vpc" {
     tags = {
       Name = "ai-cp2-05-vpc"
     }
-    # IPv4 CIDR 블록
-    
+    # IPv4 CIDR 블록, 앞에서 부터 16비트 고정 => 제약사항 부여
+    cidr_block = "10.0.0.0/16"
+    # 구성상 설정
+    enable_dns_hostnames = true
+    enable_dns_support = true
 }
 
 # # 2. 서브넷 생성
