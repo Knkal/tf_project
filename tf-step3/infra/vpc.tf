@@ -1,6 +1,6 @@
 # 1. vpc 생성
 resource "aws_vpc" "ai-cp2-05-vpc" {
-  
+
 }
 
 # 2. 서브넷 생성
