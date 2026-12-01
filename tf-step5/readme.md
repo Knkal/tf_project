@@ -5,12 +5,12 @@
 # 키워드 중심
 terraform -> production aws -> 3-tier -> multi az(멀티존) -> ALB(어플리케이션 로드밸런서) -> ASG(오토스케일링그룹) -> RDS
 
-#접속
+# 접속
 SSM System Manager 적용 -> ec2 접속 -> pem 배제 (보안 강화)
 ```
 
 ## v2
-- platform engineering : 컨테이너 플랫폼 구축 -> 쿠버네티스 기반 전체 재구성
+- platform engineering : 컨테이너 플랫폼 구축 -> 쿠버네티스 기반으로 전체 재구성
 ```
 terraform -> EKS -> `Container` -> deployment -> service -> ingress
 ```
@@ -19,11 +19,78 @@ terraform -> EKS -> `Container` -> deployment -> service -> ingress
 - Devops : CI/CD
 - GitOps 구성
 ```
-Github -> Github Action : CI / ArgoCD: CD -> ECR/EKS 관여
+Github -> Githb Action : CI / ArgoCD : CD -> ECR/EKS 관여
 ```
 
 ## v4
-- Obserability : 운영 및 모니터링
+- Obserability : 운영 및 모니터링, 대시보드
 ```
 프로메테우스, 그라파나 => 매트릭 구성 => 알림(슬렉 연결등) => 관제
+```
+
+
+# infrastructure engineering
+- 운영 가능한 인프라 구축
+- 특징
+    - 테라폼으로 운영 가능한 인프라 전체 구축
+    - 고가용성
+        - web1이 장애 발생/부하 높게 걸리면 (CPU 50% 초과) -> `ALB`가 web2로 트레픽 우회
+        - 트레픽 분산 > 장애 대응 전략 
+    - 확장성
+        - 접속 증가/감소 -> 직접 ec2 개수 증감 (휴먼에러, 시간소요등등 문제존재) -> 자동 관리 구성(목표)
+        - `ASG(Auto Scaling Group)` == 쿠버네티스 replica 개념 처리
+    - 불변 인프라
+        - ec2 구성 => 런치 템플릿 구성 => 신규 생성시 자동 설치 => 자동화 구성
+        - 내용 변경 되었다 => 런치 템플릿 반응 => ec2 순차적 교체 => 무중단 구성 == 쿠버네티스 컨테이너 교체
+    - 로드 벨런싱
+        - 고가용성 목표 달성
+        - 구성
+            ```
+            client -> web
+            client -> alb(eip 연결) -> web1 or web2 : v1 버전
+            -----------------------
+            ingress -> service -> pod               : v2 버전 (쿠버네티스)
+            ```
+    - 데이터베이스
+        - aws 전용 rds 서비스 사용 -> 생성시 대략 10분 전후로 소요됨
+            - 한번 만들면 재사용으로 활용
+    - 향후 쿠버네티스로 대체되는 구조 고려
+
+# 구성도
+- 트레픽 이동 중심 표현
+```
+Internet (외부망, 퍼블릭, 인터넷)
+   │
+Public ALB (EIP, 도메인, 퍼블릿 서브넷)
+   │
+WEB Auto Scaling Group (ASG, 최소 2개 구성, 확장성 조건 명시, 최대 n개)
+├─ WEB EC2 / AZ-a (가용영역-a -> 서브넷 a존)
+└─ WEB EC2 / AZ-c (가용영역-c -> 서브넷 c존)
+   │
+Internal ALB (프라이빗 서브넷, web<->was, 로드밸런싱)
+   │
+WAS Auto Scaling Group
+├─ WAS EC2 / AZ-a
+└─ WAS EC2 / AZ-c
+   │
+RDS MySQL Multi-AZ (고가용성, db 용량이 부족 -> 자동증가 설정-> AWS RDS 자동 처리, 활성화 하면 적용)
+├─ Primary
+└─ Standby
+```
+
+- 네트워크 중심 구조
+```
+ap-northeast-2a               ap-northeast-2c
+───────────────────────────────────────────────
+Public-A                       Public-C
+├─ Public ALB                  ├─ Public ALB
+└─ NAT Gateway-A               └─ NAT Gateway-C
+
+App-Private-A                  App-Private-C
+├─ WEB ASG                     ├─ WEB ASG
+├─ Internal ALB                ├─ Internal ALB
+└─ WAS ASG                     └─ WAS ASG
+
+DB-Private-A                   DB-Private-C
+└─ RDS Primary/Standby         └─ RDS Primary/Standby
 ```
