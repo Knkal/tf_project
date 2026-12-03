@@ -57,7 +57,7 @@ Github -> Githb Action : CI / ArgoCD : CD -> ECR/EKS 관여
     - 향후 쿠버네티스로 대체되는 구조 고려
 
 # 구성도
-- 트레픽 이동 중심 표현 -> `ec 앞에 오토스케일링, 로드밸런서 배치, 멀티AZ`
+- 트레픽 이동 중심 표현 -> `ec 앞에 오토스케일링, 로드벨런서 배치된다, 멀티AZ`
 ```
 Internet (외부망, 퍼블릭, 인터넷)
    │
@@ -78,13 +78,13 @@ RDS MySQL Multi-AZ (고가용성, db 용량이 부족 -> 자동증가 설정-> A
 └─ Standby
 ```
 
-- 네트워크 중심 구조 -> 멀티 AZ 고려 설계
+- 네트워크 중심 구조 -> `멀티 AZ 고려 설계`
 ```
 ap-northeast-2a               ap-northeast-2c
 ───────────────────────────────────────────────
 Public-A                       Public-C
 ├─ Public ALB                  ├─ Public ALB
-└─ (-)NAT Gateway-A               └─ (-)NAT Gateway-C
+└─ (-)NAT Gateway-A            └─ (-)NAT Gateway-C
 
 App-Private-A                  App-Private-C
 ├─ WEB ASG                     ├─ WEB ASG
@@ -93,4 +93,15 @@ App-Private-A                  App-Private-C
 
 DB-Private-A                   DB-Private-C
 └─ RDS Primary/Standby         └─ RDS Primary/Standby
+```
+
+# 인프라 코드
+```
+/tf-step5
+L infra
+    L version.tf    : 복사. tf 버전
+    L provider.tf   : 복사. aws 리전
+    L variables.tf  : 복사후 수정. 변수 정의
+    L locals.tf     : 신규. 반복 값 세팅
+
 ```
