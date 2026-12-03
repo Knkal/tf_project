@@ -2,10 +2,13 @@
 # 인프라 구성 후 생성되는 동적값, 변수값등 출력
 #######################################
 output "common_tags" {
-    value = local.common_tags
-    description = "모든 리소스에 삽입되는 공용 태그"  
+  value       = local.common_tags
+  description = "모든 리소스에 삽입되는 공용 태그"
 }
-
+output "azs" {
+  value       = local.azs
+  description = "멀티 az 사용값들"
+}
 
 # # 각종 정보 출력 용도. 통상적으로 인프라 구성후 결과물값을 출력하는 용도로 활용
 # # 1. vpc 정보 출력

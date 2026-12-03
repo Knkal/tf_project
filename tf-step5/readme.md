@@ -95,13 +95,31 @@ DB-Private-A                   DB-Private-C
 └─ RDS Primary/Standby         └─ RDS Primary/Standby
 ```
 
-# 인프라 코드
+# 인프라 코드 : [v]:완료, [*]:작성중
 ```
 /tf-step5
 L infra
-    L version.tf    : 복사. tf 버전
-    L provider.tf   : 복사. aws 리전
-    L variables.tf  : 복사후 수정. 변수 정의
-    L locals.tf     : 신규. 반복 값 세팅
+    L [v]version.tf    : 복사. tf 버전
+    L [v]provider.tf   : 복사. aws 리전
+    L [*]variables.tf  : 복사후 수정. 변수 정의
+    L [*]locals.tf     : 신규. 반복 값 세팅
+    
+    L vpc.tf        : vpc, subnet, igw, nat gateway(x), route table/az, alb연결, rds 연결
+    L sg.tf         : 보안그룹, alb, web, internal alb, was, db
+    L alb.tf        : 로드벨런서 신규
+    L asg.tf        : 오토 스케일링 그룹 신규 -> 장애 발생시 대응 시나리오 반영 -> 조건 부여
+    
+    
+    
+    
+    L [*]outputs.tf     : 생성값, 변수등 출력
 
+```
+
+# 실행
+```
+terraform -chdir=./tf-step5/infra init
+terraform -chdir=./tf-step5/infra fmt
+terraform -chdir=./tf-step5/infra validate
+terraform -chdir=./tf-step5/infra plan
 ```
