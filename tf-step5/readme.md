@@ -61,6 +61,8 @@ Github -> Githb Action : CI / ArgoCD : CD -> ECR/EKS 관여
 ```
 Internet (외부망, 퍼블릭, 인터넷)
    │
+  IGW    (인터넷 게이트웨이) -> 멀티 az 설정
+   │
 Public ALB (EIP, 도메인, 퍼블릿 서브넷)
    │
 WEB Auto Scaling Group (ASG, 최소 2개 구성, 확장성 조건 명시, 최대 n개)
@@ -80,18 +82,23 @@ RDS MySQL Multi-AZ (고가용성, db 용량이 부족 -> 자동증가 설정-> A
 
 - 네트워크 중심 구조 -> `멀티 AZ 고려 설계`
 ```
+vpc : 10.0.0.0/16
+───────────────────────────────────────────────
 ap-northeast-2a               ap-northeast-2c
 ───────────────────────────────────────────────
 Public-A                       Public-C
+  (10.0.1.0/24)                (10.0.2.0/24)
 ├─ Public ALB                  ├─ Public ALB
 └─ (-)NAT Gateway-A            └─ (-)NAT Gateway-C
 
 App-Private-A                  App-Private-C
+  (10.0.11.0/24)                (10.0.12.0/24)
 ├─ WEB ASG                     ├─ WEB ASG
 ├─ Internal ALB                ├─ Internal ALB
 └─ WAS ASG                     └─ WAS ASG
 
 DB-Private-A                   DB-Private-C
+   (10.0.21.0/24)                (10.0.22.0/24)
 └─ RDS Primary/Standby         └─ RDS Primary/Standby
 ```
 
@@ -103,11 +110,13 @@ L infra
     L [v]provider.tf   : 복사. aws 리전
     L [*]variables.tf  : 복사후 수정. 변수 정의
     L [*]locals.tf     : 신규. 반복 값 세팅
-    
+
     L vpc.tf        : vpc, subnet, igw, nat gateway(x), route table/az, alb연결, rds 연결
-    L sg.tf         : 보안그룹, alb, web, internal alb, was, db
+    L sg.tf         : 보안그룹, alb, web, interal alb, was, db
     L alb.tf        : 로드벨런서 신규
-    L asg.tf        : 오토 스케일링 그룹 신규 -> 장애 발생시 대응 시나리오 반영 -> 조건 부여
+    L asg.tf        : 오토 스케일링 그룹 신규 -> 장애 발생시 대응 시나리오 반영 -> 조건 부여 
+    
+    
     
     
     
