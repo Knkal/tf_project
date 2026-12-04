@@ -16,35 +16,35 @@ resource "aws_vpc" "main" {
 ## 2-1. public alb/nat(x) subnet   - alb, nat gateway(x)
 resource "aws_subnet" "public" {
   # 반복 세팅 => cidr블럭 n개준비 -> multi az, tag 순서대로 세팅되게 구성
-  for_each              = local.public_subnets
-  availability_zone     = local.azs[each.key]
+  for_each          = local.public_subnets
+  availability_zone = local.azs[each.key]
   tags = {
     Name = "${local.project}-public-${upper(each.key)}"
   }
   vpc_id                  = aws_vpc.main.id
-  cidr_block              = each.value  
+  cidr_block              = each.value
   map_public_ip_on_launch = true # public
 }
 ## 2-2. private application subnet - web, internal alb, was
 resource "aws_subnet" "app" {
-  for_each              = local.app_subnets
-  availability_zone     = local.azs[each.key]
+  for_each          = local.app_subnets
+  availability_zone = local.azs[each.key]
   tags = {
     Name = "${local.project}-app-${upper(each.key)}"
   }
   vpc_id                  = aws_vpc.main.id
-  cidr_block              = each.value  
+  cidr_block              = each.value
   map_public_ip_on_launch = false # private
 }
 ## 2-3. private db/rds subnet      - rds/db
 resource "aws_subnet" "db" {
-  for_each              = local.db_subnets
-  availability_zone     = local.azs[each.key]
+  for_each          = local.db_subnets
+  availability_zone = local.azs[each.key]
   tags = {
     Name = "${local.project}-db-${upper(each.key)}"
   }
   vpc_id                  = aws_vpc.main.id
-  cidr_block              = each.value  
+  cidr_block              = each.value
   map_public_ip_on_launch = false # private
 }
 
@@ -119,7 +119,7 @@ resource "aws_route_table_association" "public" {
 #     a존의 was와 c존의 was는 각각 rds에 접속 가능(쿼리 가능) 해야 함
 resource "aws_route_table" "db" {
   tags = {
-    Name = "${local.project}-db-rt" 
+    Name = "${local.project}-db-rt"
   }
   vpc_id = aws_vpc.main.id
 }
