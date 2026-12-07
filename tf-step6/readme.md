@@ -103,20 +103,69 @@ L infra                 : 인프라 구성
     L 04_providers.tf   : aws, 리전, 공용태그
     L 05_vpc.tf         : vpc, subnet, igw, nat(x), route table
     L 06_iam.tf         : eks cluster role, auto mode role 구성
-    L 07_logging.tf     : eks 컨트롤 plane -> 발생 로그 -> cloud watch
-    L 08_eks.tf         : 쿠버네티스 구성, Auto mode 기반
+    L *07_logging.tf     : eks 컨트롤 plane -> 발생 로그 -> cloud watch
+    L *08_eks.tf         : 쿠버네티스 구성, Auto mode 기반
     L 09_security.tf    : 보안그룹
-    L 10_ecr.tf         : web/was 이미지 저장소, 관리 정책 => ci/cd 연계
+    L *10_ecr.tf         : web/was 이미지 저장소, 관리 정책 => ci/cd 연계
     L 11_rds.tf         : mysql, secrets manager
     L 12_output.tf      : 접속정보, 기타 정보 출력 -> 스크립트파일이 사용
     L terraform.tfvars
 L k8s                   : 쿠버네티스 구성
     L app.yaml.tpl        : 인프라 구성후 참조할 리소스들 전달하기 위한 용도(템플릿) -> yaml에 전달되어 구성 완료됨
-L 스크립트파일(bat|sh)    : 인프라 구성, 이미지 구성등 연계 작업용
+
+L scripts
     L apply-all.bat
     L apply-all.sh
     L destroy-all.bat
-    L destroy-all.sh   
+    L destroy-all.sh
+    : 스크립트파일(bat|sh)    : 인프라 구성, 이미지 구성등 연계 작업용, 리소스 접속 정보등, 시작 ~> 끝까지 전체 구성 담당
 ```
 
+# 쿠버네티스 도입 장점
+    - 배포 표준화
+        - web, was를 도커 이미지로 구성 -> 동일 이미지를 개발/테스트/운영 환경에 배포
+        - 컨테이너를 사용함으로서 얻는 잇점
+    - 자동 장애 복구
+        - Pod가 종료(강제, 장애, 기타등등)되면 => Deployment가 새로운 Pod를 자동 생성 (`상태 유지`라는 관점)
+        - Pod 내부에 컨테이너가 존재하므로, 컨테이너를 교체하는것과 같은 맥락
+    - 빠른 확장
+        - HPA가 트레픽, 자원 사용량 고려 => `Pod를 개수를 조절`
+            - AWS 오토 스케일링 그룹의 정책 유사
+    - 서비스 연결 단순화(트레픽 이동)
+        - web pod 앞에 web service라는 고정 이름으로 접근
+            - pod가 생성, 삭제 -> ip가 변경되더라고 web service다 앞에서 커버하여 전달
+            - 오직, 대표 IP로만 접근 -> 하부는 알아서 처리(전달됨)
+    - 무중단 업데이트
+        - pod의 수가 항상 유지 -> 무중단
+        - 업데이트 이휴, 교체 이슈 -> 무중단 구현
+            - 업데이트 => 순차 교체를 진행
+    - 고가용성
+        - Pod가 여러개(분산) Node안에서 n개의 pod 존재가능, node가 m개 가능, multai az 구성
+    - 선언형 관리
+        - 서버에 직접 접속하여 관리 x
+        - yaml(쿠버네티스 구성), tf(인프라구성)으로 원하는 상태(state)을 구성
+        - 동적으로 세팅되는 값들이 필요하면 => 템플릿(tpl)을 사용하여 데이터 전달
+    - ci/cd 연계
+        - Github action, ECR, ArgoCD등 연계
+        - 이미지 빌드, 배포등 전자동화 가능
+    - 서비스 확장
+        - web/was, db 1차 구성 => ci/cd 연계 => 모니터링기능 추가 : 동일한 방식으로 관리됨
 
+# 절차
+```
+1. kubectl 설치 > C:\terraform\kubectl.exe (path 자동 설정됨)
+```
+    # 윈도우
+    https://dl.k8s.io/release/v1.37.0/bin/windows/amd64/kubectl.exe
+```
+    - kubernetes control 
+    - 클러스터 관리하고, 제어하기 위한 CLI 도구
+    - pod/컨터이너 배포, 리소스 생성/삭제, 상태 조회, 로그 확인등 (외부에서 가능)
+        ```
+            kubectl -> internet -> alb -> ingress -> api server(컨트롤플레인 소속) -> ...
+        ```
+    - 현재 스크립트에 명령어에 따른 작업들이 배치되어 있음
+
+2. 테라폼을 이용하여서 인프라 구성
+3. 쿠버네티스 관련 app.yaml.tpl 작성
+```
