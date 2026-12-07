@@ -12,7 +12,7 @@ variable "environment" {
   type        = string
 }
 variable "project_name" {
-  default     = "ai-cp2-15-eks-auto"
+  default     = "ai-cp2-05-eks-auto"
   description = "리소스에 적용한 프로젝트명"
   type        = string
 }
@@ -44,4 +44,42 @@ variable "db_subnet_cidrs" {
   default     = ["10.0.21.0/24", "10.0.22.0/24"]
   description = "rds 전용 private subnet CIDR 목록"
   type        = list(string)
+}
+
+# ───────────────────────────
+# EKS
+# ───────────────────────────
+variable "kubernetes_version" {
+  default     = "1.35"
+  description = "최신버전 2단계 하위 사용->최신까지 변경"
+  type        = string
+}
+variable "cluster_endpoint_public_access_cidrs" {
+  default     = ["0.0.0.0/0"]
+  description = "EKS public api 접근할수 있는 CIDR 범위"
+  type        = list(string)
+}
+variable "additional_admin_role_arn" {
+  default     = []
+  description = "EKS에 추가 관리자 IAN ROLE ARN 목록"
+  type        = set(string)
+}
+# ───────────────────────────
+# rds
+# ───────────────────────────
+# rds-mysql 섹션
+variable "db_instance_class" {
+  default     = "db.t3.micro"
+  description = "DB 인스턴스 클레스값"
+  type        = string
+}
+variable "db_name" {
+  default     = "appdb"
+  description = "초기 생성될 데이터베이스 이름"
+  type        = string
+}
+variable "db_username" {
+  default     = "admin"
+  description = "RDS 관리자명"
+  type        = string
 }

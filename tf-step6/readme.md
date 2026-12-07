@@ -101,12 +101,14 @@ L infra                 : 인프라 구성
     L [*]02_variables.tf   : 변수(필요시 외부 입력처리)
     L [v]03_locals.tf      : 반복, 상수, 공용
     L [v]04_providers.tf   : aws, 리전, 공용태그
-    L 05_vpc.tf         : vpc, subnet, igw, nat(x), route table
-    L 06_iam.tf         : eks cluster role, auto mode role 구성
-    L *07_logging.tf     : eks 컨트롤 plane -> 발생 로그 -> cloud watch
-    L *08_eks.tf         : 쿠버네티스 구성, Auto mode 기반
-    L 09_security.tf    : 보안그룹
-    L *10_ecr.tf         : web/was 이미지 저장소, 관리 정책 => ci/cd 연계
+    L [v]05_vpc.tf         : vpc, subnet, igw, nat(x), route table
+
+    L [v]06_iam.tf         : eks cluster role, auto mode role 구성
+    L [v]07_logging.tf     : eks 컨트롤 plane -> 발생 로그 -> cloud watch
+    L [*]08_eks.tf         : 쿠버네티스 구성, Auto mode 기반
+
+    L [v]09_security.tf    : 보안그룹
+    L [v]10_ecr.tf         : web/was 이미지 저장소, 관리 정책 => ci/cd 연계
     L 11_rds.tf         : mysql, secrets manager
     L 12_output.tf      : 접속정보, 기타 정보 출력 -> 스크립트파일이 사용
     L terraform.tfvars
@@ -171,4 +173,65 @@ L scripts
 
 2. 테라폼을 이용하여서 인프라 구성
 3. 쿠버네티스 관련 app.yaml.tpl 작성
+```
+
+# 인프라 실행 점검
+```
+terraform -chdir=./tf-step6/infra init
+terraform -chdir=./tf-step6/infra fmt
+terraform -chdir=./tf-step6/infra validate
+terraform -chdir=./tf-step6/infra plan
+```
+
+# iam 추가되는 권한
+```
+AmazonEKSClusterPolicy
+AmazonEKSComputePolicy
+AmazonEKSBlockStoragePolicyV2
+AmazonEKSLoadBalancingPolicy
+AmazonEKSNetworkingPolicy
+
+AmazonEKSWorkerNodeMinimalPolicy
+AmazonEC2ContainerRegistryPullOnly
+```
+
+# cloudwatch 로그기록
+```
+"api",               # API 요청
+"audit",             # 누가 어떤 작업을 수행했는가 기록
+"authenticator",     # AWS IAM 인증 처리        
+"controllerManager", # Deployment, ReplicaSet 제어 > pod 수치/증감
+"scheduler"          # Pod가 어떤 node에 배치되는가 기록
+```
+
+# ECR 저장소 rule (json 형식)
+```
+{
+    # lifecycle 규칙 실행 우선순위
+    rulePriority = 1
+    # 설명
+    description = "최신 이미지 10개만 유지"
+    # 선택
+    selection = {
+        # 태그 존재여부 상관없다. 모든 이미지 대상
+        tagStatus = "any"
+        # 기준
+        countNumber = 10
+        # 저장된 이미지 개수가 기준을 초과하면 오래된 이미지를 제외->최신순
+        countType = "imageCountMoreThan"
+    }
+    # 액선
+    action = {
+        # 오래된 이미지 만료시켜서 삭제
+        type = "expire"
+    }
+}
+```
+
+# kubectl을 이용한 연결 정보 
+```
+# aws, kubectl를 이용하여 정보 획득
+output "kubeconfig_command" {
+  value = "aws eks update-kubeconfig --region ${var.aws_region} --name ${aws_eks_cluster.main.name}"
+}
 ```

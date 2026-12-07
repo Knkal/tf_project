@@ -41,4 +41,31 @@ locals {
     Environment = var.environment
     ManageBy    = "Terraform"
   }
-}   
+}
+
+# EKS Cluser 관련 추가 정책등
+locals {
+  eks_cluster_policies = {
+    cluster        = "arn:aws:iam::aws:policy/AmazonEKSClusterPolicy"
+    compute        = "arn:aws:iam::aws:policy/AmazonEKSComputePolicy"
+    block_storage  = "arn:aws:iam::aws:policy/AmazonEKSBlockStoragePolicyV2"
+    load_balancing = "arn:aws:iam::aws:policy/AmazonEKSLoadBalancingPolicy"
+    networking     = "arn:aws:iam::aws:policy/AmazonEKSNetworkingPolicy"
+  }
+}
+
+# 워커노드(ec2)관련, ECR Pull 관련 추가 정책등
+locals {
+  eks_auto_mode_policies = {
+    worker = "arn:aws:iam::aws:policy/AmazonEKSWorkerNodeMinimalPolicy"
+    ecr    = "arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryPullOnly"
+  }
+}
+
+# 저장소 하나로 묶음 -> 반복
+locals {
+  ecr_repositories = {
+    web = aws_ecr_repository.web.name
+    was = aws_ecr_repository.was.name
+  }
+}

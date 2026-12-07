@@ -47,3 +47,12 @@ variable "db_username" {
   description = "RDS 관리자명"
   type        = string
 }
+
+# ───────────────────────────
+# EKS
+# ───────────────────────────
+variable "Kubernetes_version" {
+  default = "1.35"
+  description = "최신버전 2단계 하위 사용->최신까지 변경"
+  type = string
+}
