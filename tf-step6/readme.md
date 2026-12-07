@@ -97,10 +97,10 @@ L apps                  : 컨테이너를 구성하는 이미지 작성용
         L app.py
         L requirements.txt
 L infra                 : 인프라 구성
-    L 01_versions.tf    : 버전
-    L 02_variables.tf   : 변수(필요시 외부 입력처리)
-    L 03_locals.tf      : 반복, 상수, 공용
-    L 04_providers.tf   : aws, 리전, 공용태그
+    L [v]01_versions.tf    : 버전
+    L [*]02_variables.tf   : 변수(필요시 외부 입력처리)
+    L [v]03_locals.tf      : 반복, 상수, 공용
+    L [v]04_providers.tf   : aws, 리전, 공용태그
     L 05_vpc.tf         : vpc, subnet, igw, nat(x), route table
     L 06_iam.tf         : eks cluster role, auto mode role 구성
     L *07_logging.tf     : eks 컨트롤 plane -> 발생 로그 -> cloud watch
@@ -162,9 +162,12 @@ L scripts
     - 클러스터 관리하고, 제어하기 위한 CLI 도구
     - pod/컨터이너 배포, 리소스 생성/삭제, 상태 조회, 로그 확인등 (외부에서 가능)
         ```
-            kubectl -> internet -> alb -> ingress -> api server(컨트롤플레인 소속) -> ...
+            kubectl(로컬PC->rest api 전달됨(https)) -> internet -> alb -> ingress -> api server(컨트롤플레인 소속) -> ...
         ```
     - 현재 스크립트에 명령어에 따른 작업들이 배치되어 있음
+    - 큐브컨트롤, 큐브커틀, 쿠베씨티엘
+    - k8s (k ubernete(8문자) s) -> 8글자 생략, kube(큐브)
+    - 어원 => 조타수/향해사(그리스어)
 
 2. 테라폼을 이용하여서 인프라 구성
 3. 쿠버네티스 관련 app.yaml.tpl 작성
