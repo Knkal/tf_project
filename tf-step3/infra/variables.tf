@@ -3,7 +3,7 @@
 # 1. 인프라가 구성될 기본 리전값을 변수로 정의
 variable "region" {
   # 서울 리전
-  default = "ap-northeast-2"
+  default = "ap-northeast-1"
 }
 
 # 2. ec2의 인스탄스 유형 변수로 정의

@@ -52,7 +52,7 @@ terraform plan
 data.aws_vpc.default: Reading...
 data.aws_vpc.default: Read complete after 0s [id=vpc-0eebee125226fd6c5]
 data.aws_subnets.default: Reading...
-data.aws_subnets.default: Read complete after 0s [id=ap-northeast-2]
+data.aws_subnets.default: Read complete after 0s [id=ap-northeast-1]
 
 Changes to Outputs:
   + default_subnets_ids = [
@@ -123,7 +123,7 @@ Terraform will perform the following actions:
       + name                   = "ai-cp2-05-sg"
       + name_prefix            = (known after apply)
       + owner_id               = (known after apply)
-      + region                 = "ap-northeast-2"
+      + region                 = "ap-northeast-1"
       + revoke_rules_on_delete = false
       + tags_all               = (known after apply)
       + vpc_id                 = "vpc-0eebee125226fd6c5"
@@ -180,7 +180,7 @@ Terraform will perform the following actions:
       + private_ip                           = (known after apply)
       + public_dns                           = (known after apply)
       + public_ip                            = (known after apply)
-      + region                               = "ap-northeast-2"
+      + region                               = "ap-northeast-1"
       + secondary_private_ips                = (known after apply)
       + security_groups                      = (known after apply)
       + source_dest_check                    = true
@@ -275,7 +275,7 @@ Terraform will perform the following actions:
       + name                   = "ai-cp2-05-sg"
       + name_prefix            = (known after apply)
       + owner_id               = (known after apply)
-      + region                 = "ap-northeast-2"
+      + region                 = "ap-northeast-1"
       + revoke_rules_on_delete = false
       + tags_all               = (known after apply)
       + vpc_id                 = "vpc-0eebee125226fd6c5"
